@@ -4,20 +4,19 @@ import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // (MethodArgumentNotValidException en Spring)
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true, 
+    forbidNonWhitelisted: true, 
+    transform: true, // Convierte los tipos (ej. string a number)
+  }));
+
+  // 2. Puerto de escucha
+  const port = process.env.PORT ?? 3000;
+  await app.listen(port);
   
-
-  async function bootstrap() {
-    const app = await NestFactory.create(AppModule);
-
-    // Esto activará la validación automática en todos los endpoints
-    app.useGlobalPipes(new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-    }));
-
-    await app.listen(3000);
-  }
-  bootstrap();
-  await app.listen(process.env.PORT ?? 3000);
+  console.log(`🚀 QuickRent API corriendo en: http://localhost:${port}`);
 }
+
 bootstrap();
